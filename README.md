@@ -19,6 +19,12 @@ npm run build
 npm run test
 ```
 
+## GitHub Pages
+
+El repositorio incluye un workflow en `.github/workflows/deploy-pages.yml`.
+En GitHub, activa Pages desde **Settings > Pages** y selecciona **GitHub Actions** como fuente.
+Cada push a `main` construira la app y publicara `dist`.
+
 ## Pantallas
 
 - `/` inicio

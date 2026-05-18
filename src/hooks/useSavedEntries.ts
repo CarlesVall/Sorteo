@@ -4,7 +4,7 @@ import { storageKeys } from '../lib/storage';
 import type { Entry } from '../types/entries';
 import { useLocalStorage } from './useLocalStorage';
 
-const localSavedEntriesPath = '/data/fichas-locales.json';
+const localSavedEntriesPath = `${import.meta.env.BASE_URL}data/fichas-locales.json`;
 
 type UseSavedEntriesResult = {
   savedEntries: Entry[];
