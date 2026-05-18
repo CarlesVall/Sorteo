@@ -1,0 +1,54 @@
+import { describe, expect, it } from 'vitest';
+import { drawWinners, shuffleEntries } from '../lib/random';
+import type { Entry } from '../types/entries';
+
+const entries: Entry[] = [
+  { id: '1', name: 'Ana' },
+  { id: '2', name: 'Carlos' },
+  { id: '3', name: 'Maria' },
+  { id: '4', name: 'Nora' },
+];
+
+describe('roulette random logic', () => {
+  it('does not mutate the original list when shuffling', () => {
+    const original = [...entries];
+    const shuffled = shuffleEntries(entries, () => 0.1);
+
+    expect(entries).toEqual(original);
+    expect(shuffled).not.toBe(entries);
+  });
+
+  it('returns the requested winner count', () => {
+    const winners = drawWinners(entries, {
+      winnerCount: 2,
+      drawMode: 'single-spin',
+      allowRepeatedWinners: false,
+      disableMultipleSpinAnimation: false,
+    });
+
+    expect(winners).toHaveLength(2);
+  });
+
+  it('does not duplicate winners when repeated winners are disabled', () => {
+    const winners = drawWinners(entries, {
+      winnerCount: 4,
+      drawMode: 'multiple-spins',
+      allowRepeatedWinners: false,
+      disableMultipleSpinAnimation: false,
+    });
+    const ids = new Set(winners.map((winner) => winner.id));
+
+    expect(ids.size).toBe(winners.length);
+  });
+
+  it('allows more winners than entries when repeated winners are enabled', () => {
+    const winners = drawWinners(entries.slice(0, 2), {
+      winnerCount: 5,
+      drawMode: 'multiple-spins',
+      allowRepeatedWinners: true,
+      disableMultipleSpinAnimation: false,
+    });
+
+    expect(winners).toHaveLength(5);
+  });
+});
