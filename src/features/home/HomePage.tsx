@@ -17,7 +17,7 @@ const options: HomeOption[] = [
     className: 'bg-[#c1122f]',
     shadow: 'shadow-[10px_10px_0_#0b6b4f]',
     hoverShadow: 'hover:shadow-[14px_14px_0_#0b6b4f]',
-    imageSrc: `${import.meta.env.BASE_URL}images/home/ruleta.jpg`,
+    imageSrc: withAssetVersion(`${import.meta.env.BASE_URL}images/home/ruleta.jpg`),
     imageAlt: 'Placeholder ruleta',
   },
   {
@@ -26,10 +26,14 @@ const options: HomeOption[] = [
     className: 'bg-[#064d38]',
     shadow: 'shadow-[10px_10px_0_#d4af37]',
     hoverShadow: 'hover:shadow-[14px_14px_0_#d4af37]',
-    imageSrc: `${import.meta.env.BASE_URL}images/home/equipos.jpg`,
+    imageSrc: withAssetVersion(`${import.meta.env.BASE_URL}images/home/equipos.jpg`),
     imageAlt: 'Placeholder equipos',
   },
 ];
+
+function withAssetVersion(src: string) {
+  return import.meta.env.VITE_ASSET_VERSION ? `${src}?v=${import.meta.env.VITE_ASSET_VERSION}` : src;
+}
 
 export function HomePage() {
   return (

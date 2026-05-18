@@ -36,6 +36,7 @@ jobs:
       - name: Build
         env:
           GITHUB_PAGES: 'true'
+          VITE_ASSET_VERSION: ${{ github.sha }}
         run: npm run build
 
       - name: Copy SPA fallback
