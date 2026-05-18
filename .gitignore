@@ -6,3 +6,8 @@ dist
 *.local
 *.tsbuildinfo
 vite-dev.*.log
+
+# Local saved entries for personal development.
+public/data/fichas-locales.json
+public/images/entries/*
+!public/images/entries/.gitkeep

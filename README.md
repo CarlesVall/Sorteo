@@ -29,8 +29,10 @@ npm run test
 
 La app guarda listas, configuraciones y ultimos resultados en `localStorage`.
 
-Tambien puede cargar fichas locales versionadas desde `public/data/fichas-locales.json`.
+Tambien puede cargar fichas locales desde `public/data/fichas-locales.json`.
 Las imagenes de esas fichas se pueden guardar en `public/images/entries/` y referenciar como `/images/entries/nombre.jpg`.
+Ese archivo y sus imagenes estan ignorados por Git para que cada persona pueda tener sus propias fichas locales.
+Hay una plantilla en `public/data/fichas-locales.example.json`.
 
 Ejemplo de ficha local:
 
