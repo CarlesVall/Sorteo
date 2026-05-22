@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { drawWinners, shuffleEntries } from '../lib/random';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { drawWinners, randomIndex, shuffleEntries } from '../lib/random';
 import type { Entry } from '../types/entries';
 
 const entries: Entry[] = [
@@ -10,6 +10,23 @@ const entries: Entry[] = [
 ];
 
 describe('roulette random logic', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('uses unbiased crypto-backed integer selection when available', () => {
+    const values = [0xffffffff, 17];
+    const getRandomValues = vi.fn((buffer: Uint32Array) => {
+      buffer[0] = values.shift() ?? 0;
+      return buffer;
+    });
+
+    vi.stubGlobal('crypto', { getRandomValues });
+
+    expect(randomIndex(10)).toBe(7);
+    expect(getRandomValues).toHaveBeenCalledTimes(2);
+  });
+
   it('does not mutate the original list when shuffling', () => {
     const original = [...entries];
     const shuffled = shuffleEntries(entries, () => 0.1);

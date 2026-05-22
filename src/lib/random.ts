@@ -4,13 +4,17 @@ import type { Team, TeamConfig, TeamGenerationResult } from '../types/teams';
 
 type RandomSource = () => number;
 
-const defaultRandom: RandomSource = () => Math.random();
+const UINT32_RANGE = 0x100000000;
 
-export function shuffleEntries(entries: Entry[], random: RandomSource = defaultRandom): Entry[] {
+export function randomIndex(length: number): number {
+  return secureRandomInt(length);
+}
+
+export function shuffleEntries(entries: Entry[], random?: RandomSource): Entry[] {
   const shuffled = [...entries];
 
   for (let index = shuffled.length - 1; index > 0; index -= 1) {
-    const swapIndex = Math.floor(random() * (index + 1));
+    const swapIndex = getRandomInt(index + 1, random);
     [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
   }
 
@@ -20,7 +24,7 @@ export function shuffleEntries(entries: Entry[], random: RandomSource = defaultR
 export function drawWinners(
   entries: Entry[],
   config: RouletteConfig,
-  random: RandomSource = defaultRandom,
+  random?: RandomSource,
 ): Entry[] {
   if (entries.length === 0 || config.winnerCount < 1) {
     return [];
@@ -28,7 +32,7 @@ export function drawWinners(
 
   if (config.allowRepeatedWinners) {
     return Array.from({ length: config.winnerCount }, () => {
-      const index = Math.floor(random() * entries.length);
+      const index = getRandomInt(entries.length, random);
       return entries[index];
     });
   }
@@ -39,7 +43,7 @@ export function drawWinners(
 export function generateTeams(
   entries: Entry[],
   config: TeamConfig,
-  random: RandomSource = defaultRandom,
+  random?: RandomSource,
 ): TeamGenerationResult {
   const pool = shuffleEntries(entries, random);
 
@@ -91,4 +95,37 @@ function cryptoId() {
   }
 
   return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
+function getRandomInt(maxExclusive: number, random?: RandomSource): number {
+  if (!Number.isSafeInteger(maxExclusive) || maxExclusive < 1) {
+    throw new RangeError('Random range must be a positive safe integer.');
+  }
+
+  if (random) {
+    return Math.min(maxExclusive - 1, Math.floor(random() * maxExclusive));
+  }
+
+  return secureRandomInt(maxExclusive);
+}
+
+function secureRandomInt(maxExclusive: number): number {
+  if (!Number.isSafeInteger(maxExclusive) || maxExclusive < 1 || maxExclusive > UINT32_RANGE) {
+    throw new RangeError('Random range must be between 1 and 2^32.');
+  }
+
+  const cryptoApi = typeof globalThis.crypto === 'object' ? globalThis.crypto : undefined;
+
+  if (!cryptoApi || typeof cryptoApi.getRandomValues !== 'function') {
+    return Math.floor(Math.random() * maxExclusive);
+  }
+
+  const limit = Math.floor(UINT32_RANGE / maxExclusive) * maxExclusive;
+  const buffer = new Uint32Array(1);
+
+  do {
+    cryptoApi.getRandomValues(buffer);
+  } while (buffer[0] >= limit);
+
+  return buffer[0] % maxExclusive;
 }

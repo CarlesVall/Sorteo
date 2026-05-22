@@ -4,6 +4,7 @@ import { Card } from '../../components/Card';
 import { EntryListEditor } from '../../components/EntryListEditor';
 import { useLocalStorage } from '../../hooks/useLocalStorage';
 import { useSavedEntries } from '../../hooks/useSavedEntries';
+import { randomIndex } from '../../lib/random';
 import { storageKeys } from '../../lib/storage';
 import { validateRoulette } from '../../lib/validation';
 import type { Entry } from '../../types/entries';
@@ -140,7 +141,7 @@ export function RoulettePage() {
         setTemporaryWheelEntries([...spinPool]);
       }
 
-      const poolWinnerIndex = Math.floor(Math.random() * spinPool.length);
+      const poolWinnerIndex = randomIndex(spinPool.length);
       const spinWinner = spinPool[poolWinnerIndex];
       nextRotation = calculateTargetRotation(spinPool.length, poolWinnerIndex, nextRotation);
       setWheelRotation(nextRotation);
