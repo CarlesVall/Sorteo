@@ -7,6 +7,7 @@ export type RouletteConfig = {
   drawMode: RouletteDrawMode;
   allowRepeatedWinners: boolean;
   disableMultipleSpinAnimation: boolean;
+  spinDurationSeconds: number;
 };
 
 export type RouletteResult = {

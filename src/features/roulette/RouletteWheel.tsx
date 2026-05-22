@@ -6,9 +6,17 @@ type RouletteWheelProps = {
   isSpinning: boolean;
   shouldAnimate: boolean;
   rotationDeg: number;
+  spinDurationMs: number;
 };
 
-export function RouletteWheel({ entries, activeName, isSpinning, shouldAnimate, rotationDeg }: RouletteWheelProps) {
+export function RouletteWheel({
+  entries,
+  activeName,
+  isSpinning,
+  shouldAnimate,
+  rotationDeg,
+  spinDurationMs,
+}: RouletteWheelProps) {
   const renderEntries = entries.length > 0 ? entries : [{ id: 'empty', name: 'Sin opciones' }];
   const angleStep = 360 / renderEntries.length;
   const gradient = `conic-gradient(${renderEntries
@@ -32,7 +40,10 @@ export function RouletteWheel({ entries, activeName, isSpinning, shouldAnimate, 
           style={{
             background: gradient,
             transform: `rotate(${rotationDeg}deg)`,
-            transition: isSpinning && shouldAnimate ? 'transform 2200ms cubic-bezier(0.12, 0.82, 0.18, 1)' : 'none',
+            transition:
+              isSpinning && shouldAnimate
+                ? `transform ${spinDurationMs}ms cubic-bezier(0.12, 0.82, 0.18, 1)`
+                : 'none',
           }}
           aria-label="Ruleta visual"
         >

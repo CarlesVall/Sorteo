@@ -13,11 +13,17 @@ import { RouletteResultView } from './RouletteResultView';
 import { RouletteWheel } from './RouletteWheel';
 import { WinnerPopup } from './WinnerPopup';
 
+const DEFAULT_SPIN_DURATION_SECONDS = 2.4;
+const CELEBRATION_DURATION_MS = 1800;
+const MIN_SPIN_DURATION_SECONDS = 1;
+const MAX_SPIN_DURATION_SECONDS = 15;
+
 const initialConfig: RouletteConfig = {
   winnerCount: 1,
   drawMode: 'single-spin',
   allowRepeatedWinners: false,
   disableMultipleSpinAnimation: false,
+  spinDurationSeconds: DEFAULT_SPIN_DURATION_SECONDS,
 };
 
 export function RoulettePage() {
@@ -49,6 +55,7 @@ export function RoulettePage() {
     effectiveConfig.drawMode !== 'multiple-spins' || !effectiveConfig.disableMultipleSpinAnimation;
   const wheelEntries = temporaryWheelEntries ?? entries;
   const errors = useMemo(() => validateRoulette(entries, effectiveConfig), [entries, effectiveConfig]);
+  const spinDurationMs = Math.round(effectiveConfig.spinDurationSeconds * 1000);
 
   useEffect(() => {
     return () => {
@@ -110,7 +117,7 @@ export function RoulettePage() {
       nextRotation = calculateTargetRotation(spinPool.length, poolWinnerIndex, nextRotation);
       setWheelRotation(nextRotation);
 
-      await delay(SPIN_DURATION_MS);
+      await delay(spinDurationMs);
 
       winners.push(spinWinner);
       setActiveName(spinWinner.name);
@@ -178,6 +185,7 @@ export function RoulettePage() {
               isSpinning={isSpinning}
               shouldAnimate={true}
               rotationDeg={wheelRotation}
+              spinDurationMs={spinDurationMs}
             />
           </div>
           <div className="w-full max-w-[30rem]">
@@ -254,9 +262,6 @@ function delay(ms: number): Promise<void> {
   });
 }
 
-const SPIN_DURATION_MS = 2400;
-const CELEBRATION_DURATION_MS = 1800;
-
 function normalizeEntries(value: unknown): Entry[] {
   if (!Array.isArray(value)) {
     return [];
@@ -289,13 +294,22 @@ function normalizeRouletteConfig(value: unknown): RouletteConfig {
   const allowRepeatedWinners = (value as { allowRepeatedWinners?: unknown }).allowRepeatedWinners;
   const disableMultipleSpinAnimation = (value as { disableMultipleSpinAnimation?: unknown })
     .disableMultipleSpinAnimation;
+  const spinDurationSeconds = (value as { spinDurationSeconds?: unknown }).spinDurationSeconds;
 
   return {
     drawMode: drawMode === 'multiple-spins' ? 'multiple-spins' : 'single-spin',
     winnerCount: typeof winnerCount === 'number' && Number.isFinite(winnerCount) ? Math.max(1, winnerCount) : 1,
     allowRepeatedWinners: allowRepeatedWinners === true,
     disableMultipleSpinAnimation: disableMultipleSpinAnimation === true,
+    spinDurationSeconds:
+      typeof spinDurationSeconds === 'number' && Number.isFinite(spinDurationSeconds)
+        ? clampNumber(spinDurationSeconds, MIN_SPIN_DURATION_SECONDS, MAX_SPIN_DURATION_SECONDS)
+        : DEFAULT_SPIN_DURATION_SECONDS,
   };
+}
+
+function clampNumber(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
 }
 
 function normalizeRouletteResult(value: unknown): RouletteResult | null {

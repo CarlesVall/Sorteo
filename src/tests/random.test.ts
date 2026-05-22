@@ -24,6 +24,7 @@ describe('roulette random logic', () => {
       drawMode: 'single-spin',
       allowRepeatedWinners: false,
       disableMultipleSpinAnimation: false,
+      spinDurationSeconds: 2.4,
     });
 
     expect(winners).toHaveLength(2);
@@ -35,6 +36,7 @@ describe('roulette random logic', () => {
       drawMode: 'multiple-spins',
       allowRepeatedWinners: false,
       disableMultipleSpinAnimation: false,
+      spinDurationSeconds: 2.4,
     });
     const ids = new Set(winners.map((winner) => winner.id));
 
@@ -47,6 +49,7 @@ describe('roulette random logic', () => {
       drawMode: 'multiple-spins',
       allowRepeatedWinners: true,
       disableMultipleSpinAnimation: false,
+      spinDurationSeconds: 2.4,
     });
 
     expect(winners).toHaveLength(5);

@@ -48,6 +48,28 @@ export function RouletteConfigForm({ config, onChange }: RouletteConfigFormProps
           ))}
         </div>
       </fieldset>
+      <label className="grid gap-1 text-sm font-semibold text-[#064d38]">
+        Duracion del giro
+        <span className="grid grid-cols-[1fr_auto] overflow-hidden rounded-md border border-[#d4af37]/70 bg-[#fffdf2] focus-within:border-[#c1122f] focus-within:ring-2 focus-within:ring-[#d4af37]/40">
+          <input
+            type="number"
+            min={1}
+            max={15}
+            step={0.1}
+            className="min-h-11 bg-transparent px-3 text-[#111111] outline-none"
+            value={config.spinDurationSeconds}
+            onChange={(event) =>
+              onChange({
+                ...config,
+                spinDurationSeconds: clampSpinDuration(Number(event.target.value)),
+              })
+            }
+          />
+          <span className="grid min-h-11 place-items-center border-l border-[#d4af37]/60 px-3 text-[#064d38]">
+            segundos
+          </span>
+        </span>
+      </label>
       {config.drawMode === 'multiple-spins' ? (
         <div className="space-y-3">
           <label className="grid gap-1 text-sm font-semibold text-[#064d38]">
@@ -115,3 +137,11 @@ const drawModes: Array<{
     description: 'Muestra una secuencia, una tirada por ganador.',
   },
 ];
+
+function clampSpinDuration(duration: number): number {
+  if (!Number.isFinite(duration)) {
+    return 1;
+  }
+
+  return Math.min(15, Math.max(1, duration));
+}
