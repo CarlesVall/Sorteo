@@ -42,6 +42,7 @@ export function RoulettePage() {
     winnerAvatarUrl: '',
     spinLabel: '',
   });
+  const runDrawRef = useRef<() => void>(() => undefined);
   const celebrationTimeoutRef = useRef<number | null>(null);
   const entries = useMemo(() => normalizeEntries(storedEntries), [storedEntries]);
   const config = useMemo(() => normalizeRouletteConfig(storedConfig), [storedConfig]);
@@ -62,6 +63,33 @@ export function RoulettePage() {
       if (celebrationTimeoutRef.current !== null) {
         window.clearTimeout(celebrationTimeoutRef.current);
       }
+    };
+  }, []);
+
+  useEffect(() => {
+    function handleGlobalDrawShortcut(event: KeyboardEvent) {
+      const isDrawShortcut = event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar';
+
+      if (
+        !isDrawShortcut ||
+        event.defaultPrevented ||
+        event.repeat ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        !hasFreeDocumentFocus(document.activeElement)
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+      runDrawRef.current();
+    }
+
+    window.addEventListener('keydown', handleGlobalDrawShortcut);
+
+    return () => {
+      window.removeEventListener('keydown', handleGlobalDrawShortcut);
     };
   }, []);
 
@@ -166,6 +194,10 @@ export function RoulettePage() {
     setTemporaryWheelEntries(null);
   }
 
+  runDrawRef.current = () => {
+    void runDraw();
+  };
+
   return (
     <div className="space-y-6">
       {celebration.visible ? (
@@ -260,6 +292,10 @@ function delay(ms: number): Promise<void> {
   return new Promise((resolve) => {
     window.setTimeout(resolve, ms);
   });
+}
+
+function hasFreeDocumentFocus(activeElement: Element | null): boolean {
+  return activeElement === null || activeElement === document.body || activeElement === document.documentElement;
 }
 
 function normalizeEntries(value: unknown): Entry[] {
